@@ -27,6 +27,10 @@ function closeBarrier() {
   ws.send(JSON.stringify({ action: "retract", from: "web" }));
 }
 
+// function barrierState() {
+//   ws.send(JSON.stringify({ action: "barrierStatus", from: "web" }));
+// }
+
 function setLevel(level) {
   ws.send(JSON.stringify({ action: "level", value: level, from: "web" }));
 }
@@ -36,6 +40,8 @@ function sensor(status) {
     JSON.stringify({ action: "sensorStatus", value: status, from: "web" })
   );
 }
+
+
 
 deployToggle.addEventListener("change", function () {
   if (this.checked) {
@@ -67,6 +73,7 @@ ws.onmessage = (event) => {
   const data = JSON.parse(event.data);
   if (data.type === "status") {
     updateBarrierUI(data.barrier);
+    console.log("Updated barrier status from server");
   } else if (data.type === "water_level") {
     updateWaterUI(data.distance);
   }

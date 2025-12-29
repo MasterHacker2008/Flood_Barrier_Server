@@ -2,10 +2,22 @@ import express from "express";
 import { createServer } from "http";
 import { WebSocketServer } from "ws";
 
+// Source - https://stackoverflow.com/a
+// Posted by AMS777, modified by community. See post 'Timeline' for change history
+// Retrieved 2025-12-29, License - CC BY-SA 4.0
+
+import { fileURLToPath } from "url";
+import { dirname } from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+//------------------------------------------------
+
 const app = express();
 const server = createServer(app);
 
-app.use(express.static("public"));
+app.use(express.static(__dirname + "/public"));
 
 const PORT = process.env.PORT || 3000;
 
@@ -13,25 +25,38 @@ app.get("/", (req, res) => {
   res.sendFile(__dirname + "/public/index.html");
 });
 
+let lastBarrierState = null;
+let lastSensorState = null;
+//https://medium.com/@leomofthings/building-a-node-js-websocket-server-a-practical-guide-b164902a0c99
+
 const wss = new WebSocketServer({ server });
 
 let picoSocket = null;
-const browserSockets = new Set(); // track webpage connections
+const clients = new Set(); // track webpage connections
 
-wss.on("connection", (ws) => {
+wss.on("connection", (socket) => {
   console.log("New client connected");
 
   // Add all clients initially
-  browserSockets.add(ws);
+  clients.add(socket);
 
-  ws.on("message", (message) => {
+  if (lastBarrierState) {
+    socket.send(JSON.stringify({
+      "type": "status",
+      "barrier": lastBarrierState
+    }));
+    
+    console.log("Sent last barrier state to new client");
+  }
+
+  socket.on("message", (message) => {
     const data = JSON.parse(message);
     console.log("Received:", data);
 
     // Pico identifies itself
     if (data.type === "pico_hello") {
-      picoSocket = ws;
-      browserSockets.delete(ws); // remove Pico from web clients
+      picoSocket = socket;
+      clients.delete(socket); // remove Pico from web clients
       console.log("Pico connected");
       return;
     }
@@ -44,8 +69,16 @@ wss.on("connection", (ws) => {
     }
 
     // Message from Pico → broadcast to all webpages
-    if (ws === picoSocket) {
-      browserSockets.forEach((client) => {
+    if (socket === picoSocket) {
+      clients.forEach((client) => {
+        if (client.readyState === 1) {
+          client.send(JSON.stringify(data));
+        }
+      });
+    }
+    if (data.from === "pico" && data.type === "status") {
+      lastBarrierState = data.barrier;
+      clients.forEach((client) => {
         if (client.readyState === 1) {
           client.send(JSON.stringify(data));
         }
@@ -53,12 +86,12 @@ wss.on("connection", (ws) => {
     }
   });
 
-  ws.on("close", () => {
-    if (ws === picoSocket) {
+  socket.on("close", () => {
+    if (socket === picoSocket) {
       picoSocket = null;
       console.log("Pico disconnected");
     }
-    browserSockets.delete(ws);
+    clients.delete(socket);
   });
 });
 
