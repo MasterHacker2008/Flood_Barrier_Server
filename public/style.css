@@ -11,9 +11,9 @@ body {
 
 .container {
   color: white;
-  max-width: 1200px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 60px;
+  /* padding: 60px; */
   border-radius: 8px;
   flex: 1;
 }
@@ -52,9 +52,17 @@ p {
   border-radius: 30px;
   display: flex;
 }
-.left > div {
-  width: 50%;
+
+.left > div:nth-child(1), .right > div:nth-child(1){
+  width: 60%;
 }
+
+.left > div:nth-child(2), .right > div:nth-child(2){
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 
 .right {
   width: 50%;
@@ -64,9 +72,7 @@ p {
   display: flex;
 }
 
-.right > div {
-  width: 50%;
-}
+
 
 .row {
   display: flex;
@@ -168,22 +174,20 @@ button {
 
 #sensorStatus {
   font-weight: bold;
-
-  color: #02d22e;
+  /* color: #02d22e; */
 }
 
 #barrierStatus {
   font-weight: bold;
-
-  color: red;
+  /* color: red; */
 }
 
 /* Center images horizontally and make them responsive */
 .left img,
 .right img {
-  display: block; /* lets margin:auto work */
-  margin: 0 auto; /* horizontal center */
-  max-width: 100%;
+  display: block;
+  margin: 0 auto; 
+  max-width: 80%;
   height: auto;
 }
 
@@ -204,6 +208,31 @@ button {
   z-index: -1;
   pointer-events: none;
 }
+
+
+.green-text{
+  color: #02d22e;
+}
+
+.red-text{
+  color: red;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width: 1024px) {
   html {
@@ -226,6 +255,7 @@ button {
   .left > div {
     width: 100%;
   }
+
 
   .left,
   .right {

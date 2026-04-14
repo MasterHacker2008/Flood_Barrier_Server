@@ -40,15 +40,7 @@ wss.on("connection", (socket) => {
   // Add all clients initially
   clients.add(socket);
 
-  if (lastBarrierState) {
-    socket.send(JSON.stringify({
-      "type": "status",
-      "barrier": lastBarrierState
-    }));
-    
-    console.log("Sent last barrier state to new client");
-  }
-
+  
   socket.on("message", (message) => {
     const data = JSON.parse(message);
     console.log("Received:", data);
@@ -76,14 +68,6 @@ wss.on("connection", (socket) => {
         }
       });
     }
-    if (data.from === "pico" && data.type === "status") {
-      lastBarrierState = data.barrier;
-      clients.forEach((client) => {
-        if (client.readyState === 1) {
-          client.send(JSON.stringify(data));
-        }
-      });
-    }
   });
 
   socket.on("close", () => {
@@ -96,5 +80,5 @@ wss.on("connection", (socket) => {
 });
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on http://192.168.1.22:${PORT}`);
+  console.log(`Server running on http://192.168.1.1:${PORT}`);
 });
